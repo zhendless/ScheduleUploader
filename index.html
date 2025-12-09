@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Uploader</title>
+    <link rel="stylesheet" href="dist/styles.css">
+</head>
+
+<body class="overflow-hidden">
+    <div class="h-screen flex flex-col p-6 gap-6">
+
+        <!-- Header -->
+        <header class="glass-panel p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1
+                        class="text-3xl font-bold bg-gradient-to-r from-primary-400 to-primary-600 bg-clip-text text-transparent">
+                        Schedule Uploader
+                    </h1>
+                    <p class="text-gray-400 mt-1">自动文件上传工具</p>
+                </div>
+                <div id="status-indicator" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5">
+                    <div class="w-2 h-2 rounded-full bg-gray-500" id="status-dot"></div>
+                    <span class="text-sm text-gray-400" id="status-text">未配置</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 overflow-hidden">
+
+            <!-- Left Column: Settings & Manual Upload -->
+            <div class="flex flex-col gap-6 overflow-y-auto pr-2">
+
+                <!-- Settings Panel -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        设置
+                    </h2>
+
+                    <form id="settings-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">监听文件夹</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="watch-folder" class="input-field flex-1" placeholder="选择要监听的文件夹"
+                                    readonly>
+                                <button type="button" id="select-folder-btn" class="btn-secondary whitespace-nowrap">
+                                    选择文件夹
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">上传URL</label>
+                            <input type="url" id="upload-url" class="input-field w-full"
+                                placeholder="https://example.com/api/upload" required>
+                        </div>
+
+                        <button type="submit" class="btn-primary w-full">
+                            保存设置
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Manual Upload Panel -->
+                <section class="glass-panel p-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                            </path>
+                        </svg>
+                        手动上传
+                    </h2>
+
+                    <div class="space-y-4">
+                        <div
+                            class="border-2 border-dashed border-white/20 rounded-lg p-8 text-center hover:border-primary-500/50 transition-all duration-200">
+                            <svg class="w-12 h-12 mx-auto text-gray-500 mb-3" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                </path>
+                            </svg>
+                            <p class="text-gray-400 mb-4">选择音频文件上传</p>
+                            <button type="button" id="select-file-btn" class="btn-primary">
+                                选择文件
+                            </button>
+                        </div>
+
+                        <div id="selected-file-info" class="hidden bg-white/5 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-8 h-8 text-primary-400" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3">
+                                        </path>
+                                    </svg>
+                                    <div>
+                                        <p class="font-medium" id="selected-filename">文件名</p>
+                                        <p class="text-sm text-gray-400" id="selected-filepath">路径</p>
+                                    </div>
+                                </div>
+                                <button type="button" id="upload-selected-btn" class="btn-primary">
+                                    上传
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Upload Logs -->
+            <section class="glass-panel p-6 flex flex-col overflow-hidden">
+                <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    上传日志
+                </h2>
+
+                <div id="logs-container" class="flex-1 overflow-y-auto space-y-3 pr-2">
+                    <div class="text-center text-gray-500 py-12">
+                        <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        <p>暂无日志记录</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+
+</html>
